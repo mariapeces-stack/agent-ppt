@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agente PPT · Despegar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --v: #4300D2;
+    --v-light: #A780FF;
+    --v-pale: #D3C4F6;
+    --v-dark: #20124D;
+    --red: #FA503F;
+    --red-light: #FB8478;
+    --aqua: #62C1A3;
+    --aqua-light: #ADEDDD;
+    --bg: #F3F3F3;
+    --white: #FFFFFF;
+    --gray: #666666;
+    --text: #434343;
+    --border: rgba(0,0,0,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rubik', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--v);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 18px; height: 18px; }
+  .logo-text { color: white; font-size: 15px; font-weight: 500; letter-spacing: 0.01em; }
+  .logo-sub { color: var(--v-light); font-size: 12px; font-weight: 300; }
+
+  .header-badge {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--v);
+    padding: 4rem 2rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    right: -100px; top: -150px;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(167,128,255,0.15);
+    right: 200px; bottom: -100px;
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-eyebrow {
+    color: var(--aqua-light);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    color: white;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 span { color: var(--v-light); }
+  .hero p {
+    color: rgba(255,255,255,0.65);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 480px;
+  }
+
+  .palette-strip {
+    display: flex; gap: 8px; margin-top: 2rem; align-items: center;
+  }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .palette-label { color: rgba(255,255,255,0.4); font-size: 11px; margin-left: 4px; }
+
+  /* ── MAIN CARD ── */
+  main {
+    max-width: 700px;
+    margin: -2rem auto 4rem;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 40px rgba(67,0,210,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .section { margin-bottom: 1.5rem; }
+  .section:last-of-type { margin-bottom: 0; }
+
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    resize: vertical;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--v-light);
+    background: white;
+  }
+  textarea { min-height: 88px; }
+  textarea.small { min-height: 56px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 400;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    color: var(--gray);
+    background: var(--bg);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--v-light); color: var(--v); }
+  .chip.on {
+    background: var(--v);
+    color: white;
+    border-color: transparent;
+  }
+
+  .num-row { display: flex; align-items: center; gap: 12px; }
+  .nbtn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+    font-family: 'Rubik', sans-serif;
+    transition: all 0.15s;
+  }
+  .nbtn:hover { border-color: var(--v-light); background: white; }
+  .nval {
+    font-size: 20px;
+    font-weight: 500;
+    min-width: 32px;
+    text-align: center;
+    color: var(--v);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── GENERATE BUTTON ── */
+  .gen-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--v);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 1.5rem;
+    letter-spacing: 0.01em;
+    position: relative;
+    overflow: hidden;
+  }
+  .gen-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+  .gen-btn:hover::after { background: rgba(255,255,255,0.08); }
+  .gen-btn:active { transform: scale(0.99); }
+  .gen-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .gen-btn .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .gen-btn.loading .spinner { display: block; }
+  .gen-btn.loading .btn-text { opacity: 0.7; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── OUTPUT ── */
+  .output-wrap {
+    margin-top: 1.5rem;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .output-wrap.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--aqua);
+    flex-shrink: 0;
+    animation: pulse 1.5s ease infinite;
+  }
+  .status-dot.done { animation: none; background: var(--aqua); }
+  .status-dot.err { animation: none; background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .status-text { font-size: 13px; color: var(--gray); font-weight: 400; }
+
+  .output-box {
+    background: var(--v-dark);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.75);
+    white-space: pre-wrap;
+    font-family: 'Rubik', sans-serif;
+  }
+  .output-box .highlight { color: var(--v-light); }
+  .output-box.err { background: #fff0ef; color: var(--red); }
+
+  .slide-list { margin-top: 10px; }
+  .slide-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .slide-item:last-child { border-bottom: none; }
+  .slide-num {
+    background: rgba(255,255,255,0.1);
+    color: var(--v-light);
+    font-size: 11px;
+    font-weight: 500;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .slide-info .slide-title { color: white; font-size: 13px; font-weight: 400; }
+  .slide-info .slide-meta { color: rgba(255,255,255,0.4); font-size: 11px; margin-top: 2px; }
+
+  .copy-prompt-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 11px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: white;
+    font-size: 13px;
+    font-family: 'Rubik', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .copy-prompt-btn:hover { background: rgba(255,255,255,0.14); }
+  .copy-prompt-btn.copied { background: rgba(98,193,163,0.2); border-color: var(--aqua); color: var(--aqua-light); }
+
+  /* ── HOW IT WORKS ── */
+  .how {
+    max-width: 700px;
+    margin: 0 auto 4rem;
+    padding: 0 1.5rem;
+  }
+  .how h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.25rem;
+  }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .step {
+    background: white;
+    border-radius: 14px;
+    padding: 1.25rem;
+    position: relative;
+  }
+  .step-n {
+    width: 28px; height: 28px;
+    background: var(--v);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .step h3 { font-size: 13px; font-weight: 500; color: var(--v-dark); margin-bottom: 5px; }
+  .step p { font-size: 12px; color: var(--gray); line-height: 1.5; font-weight: 300; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--v-dark);
+    padding: 2rem;
+    text-align: center;
+  }
+  footer p { color: rgba(255,255,255,0.35); font-size: 12px; font-weight: 300; }
+  footer strong { color: rgba(255,255,255,0.6); font-weight: 400; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 560px) {
+    .hero { padding: 2.5rem 1.25rem 3.5rem; }
+    main { padding: 0 1rem; }
+    .card { padding: 1.5rem; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" fill="#4300D2"/>
+        <path d="M8 7 L16 12 L8 17 Z" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Despegar</div>
+      <div class="logo-sub">Agente PPT</div>
+    </div>
+  </a>
+  <div class="header-badge">Uso interno</div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Herramienta interna · Customer Insights</div>
+    <h1>Presentaciones<br><span>con identidad Despegar</span><br>en segundos</h1>
+    <p>Describí tu presentación y el agente arma el plan completo con la paleta, tipografía y layouts oficiales de la marca.</p>
+    <div class="palette-strip">
+      <div class="swatch" style="background:#4300D2"></div>
+      <div class="swatch" style="background:#A780FF"></div>
+      <div class="swatch" style="background:#D3C4F6"></div>
+      <div class="swatch" style="background:#FA503F"></div>
+      <div class="swatch" style="background:#62C1A3"></div>
+      <div class="swatch" style="background:#ADEDDD"></div>
+      <div class="swatch" style="background:rgba(255,255,255,0.3)"></div>
+      <span class="palette-label">Paleta oficial · Rubik Regular &amp; Medium</span>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="card">
+
+    <div class="section">
+      <label class="field-label">¿Sobre qué es la presentación?</label>
+      <textarea id="topic" placeholder="Ej: Resultados Q1 Customer Insights, propuesta de nueva feature de vuelos, onboarding del equipo de producto..."></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="section">
+        <label class="field-label">Cantidad de slides</label>
+        <div class="num-row">
+          <button class="nbtn" onclick="chg(-1)" aria-label="menos slides">−</button>
+          <span class="nval" id="sc">8</span>
+          <button class="nbtn" onclick="chg(1)" aria-label="más slides">+</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <label class="field-label">Idioma</label>
+        <div class="chips" id="lang">
+          <div class="chip on" onclick="sel('lang',this)">Español</div>
+          <div class="chip" onclick="sel('lang',this)">Inglés</div>
+          <div class="chip" onclick="sel('lang',this)">Portugués</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="field-label">Tipo</label>
+      <div class="chips" id="type">
+        <div class="chip on" onclick="sel('type',this)">Resultados / Informe</div>
+        <div class="chip" onclick="sel('type',this)">Pitch interno</div>
+        <div class="chip" onclick="sel('type',this)">Propuesta</div>
+        <div class="chip" onclick="sel('type',this)">Kickoff</div>
+        <div class="chip" onclick="sel('type',this)">Onboarding</div>
+        <div class="chip" onclick="sel('type',this)">Customer Insights</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="field-label">Variante visual</label>
+      <div class="chips" id="variant">
+        <div class="chip on" onclick="sel('variant',this)">Violeta dominante</div>
+        <div class="chip" onclick="sel('variant',this)">Claro con acento violeta</div>
+        <div class="chip" onclick="sel('variant',this)">Dark (fondo oscuro)</div>
+        <div class="chip" onclick="sel('variant',this)">Aqua / fresco</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="field-label">Info adicional (opcional)</label>
+      <textarea class="small" id="extra" placeholder="Equipo, audiencia, datos clave, puntos que no pueden faltar..."></textarea>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label">Tu API Key de Anthropic</label>
+    <input type="text" id="apikey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <p style="font-size:11px;color:var(--gray);margin-top:6px;font-weight:300;">
+      La key solo se usa en tu browser, nunca se guarda ni se envía a ningún servidor.
+    </p>
+
+    <button class="gen-btn" id="gbtn" onclick="generate()">
+      <div class="spinner"></div>
+      <span class="btn-text">✦ Generar presentación</span>
+    </button>
+
+    <div class="output-wrap" id="owrap">
+      <div class="output-header">
+        <div class="status-dot" id="sdot"></div>
+        <span class="status-text" id="stxt">Procesando...</span>
+      </div>
+      <div class="output-box" id="obox"></div>
+    </div>
+
+  </div>
+</main>
+
+<section class="how">
+  <h2>¿Cómo funciona?</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">1</div>
+      <h3>Describís</h3>
+      <p>Contás de qué se trata la presentación, cuántos slides y qué tipo es.</p>
+    </div>
+    <div class="step">
+      <div class="step-n">2</div>
+      <h3>El agente planifica</h3>
+      <p>Claude arma el plan completo: estructura, títulos, bullets y notas del presentador.</p>
+    </div>
+    <div class="step">
+      <div class="step-n">3</div>
+      <h3>Copiás el prompt</h3>
+      <p>Pegás el prompt en Claude.ai y él crea el archivo .pptx listo para descargar.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Herramienta interna · <strong>Despegar</strong> · Identidad visual oficial aplicada automáticamente</p>
+</footer>
+
+<script>
+let slides = 8;
+let lastPlan = null;
+
+function chg(d) {
+  slides = Math.max(3, Math.min(20, slides + d));
+  document.getElementById('sc').textContent = slides;
+}
+
+function sel(g, el) {
+  document.querySelectorAll('#' + g + ' .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function getsel(id) {
+  const el = document.querySelector('#' + id + ' .chip.on');
+  return el ? el.textContent.trim() : '';
+}
+
+const BRAND = {
+  colors: {
+    primary: "#4300D2", primaryLight: "#A780FF", primaryPale: "#D3C4F6",
+    accent: "#FA503F", accentLight: "#FB8478",
+    aqua: "#62C1A3", aquaLight: "#ADEDDD",
+    dark: "#20124D", bg: "#F3F3F3", white: "#FFFFFF",
+    gray: "#666666", text: "#434343"
+  },
+  fonts: { heading: "Rubik", body: "Rubik" },
+  rules: [
+    "Use Rubik font exclusively — Regular (400) and Medium (500) weights only, NEVER Bold",
+    "Primary violet #4300D2 must dominate (60-70% visual weight across the deck)",
+    "Cover/title slides: full violet background (#4300D2) with white title and #A780FF subtitle",
+    "Content slides: white (#FFFFFF) or light gray (#F3F3F3) background, violet (#4300D2) titles",
+    "Section dividers: left column violet (#4300D2) with white text, right column light (#F3F3F3)",
+    "Visual motif: large cropped circles in slide corners (characteristic Despegar design element)",
+    "Accent #FA503F (red/coral) for key highlights, callouts, and important data points",
+    "Aqua #62C1A3 for secondary accents, dotted connector lines between steps",
+    "Light violet (#A780FF, #D3C4F6) for secondary labels and supporting elements",
+    "Logo top-left: white version on dark slides, dark version on light slides",
+    "All-caps for main titles and headers",
+    "Numbered circle steps (violet circles) connected by aqua dotted lines for agendas/timelines"
+  ]
+};
+
+async function generate() {
+  const topic = document.getElementById('topic').value.trim();
+  const apikey = document.getElementById('apikey').value.trim();
+
+  if (!topic) { showError('Por favor describí el tema de la presentación.'); return; }
+  if (!apikey || !apikey.startsWith('sk-ant-')) {
+    showError('Por favor ingresá tu API key de Anthropic (sk-ant-...).'); return;
+  }
+
+  const btn = document.getElementById('gbtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.querySelector('.btn-text').textContent = 'Generando...';
+
+  const owrap = document.getElementById('owrap');
+  const obox = document.getElementById('obox');
+  const sdot = document.getElementById('sdot');
+  const stxt = document.getElementById('stxt');
+
+  owrap.className = 'output-wrap show';
+  obox.className = 'output-box';
+  obox.innerHTML = '';
+  sdot.className = 'status-dot';
+  stxt.textContent = 'El agente está diseñando la estructura...';
+
+  const lang = getsel('lang');
+  const type = getsel('type');
+  const variant = getsel('variant');
+  const extra = document.getElementById('extra').value.trim();
+
+  const prompt = `You are a senior presentation designer for Despegar (Latin America's leading travel company).
+Create a detailed presentation plan strictly following Despegar's official brand identity.
+
+BRAND IDENTITY (MANDATORY):
+Colors: ${JSON.stringify(BRAND.colors)}
+Fonts: Rubik Regular and Medium ONLY (never bold)
+Design rules:
+${BRAND.rules.map(r => '- ' + r).join('\n')}
+
+PRESENTATION REQUEST:
+- Topic: ${topic}
+- Slides: ${slides}
+- Language: ${lang}
+- Type: ${type}
+- Visual variant: ${variant}
+${extra ? '- Additional info: ' + extra : ''}
+
+Return ONLY a valid JSON object (no markdown, no preamble, no backticks) with this exact structure:
+{
+  "title": "presentation title in ${lang}",
+  "subtitle": "subtitle or team/date",
+  "colorScheme": {
+    "titleSlide": { "bg": "#4300D2", "titleColor": "#FFFFFF", "subtitleColor": "#A780FF" },
+    "contentSlides": { "bg": "#FFFFFF", "titleColor": "#4300D2", "bodyColor": "#434343", "accentColor": "#FA503F" },
+    "sectionDivider": { "leftBg": "#4300D2", "rightBg": "#F3F3F3", "textColor": "#FFFFFF" }
+  },
+  "slides": [
+    {
+      "number": 1,
+      "type": "cover|agenda|section|content|data|closing",
+      "layout": "cover-split|agenda-dots|two-column|full-violet|content-left|content-right|centered|data-grid",
+      "title": "slide title in ${lang}",
+      "subtitle": "subtitle if applicable",
+      "bullets": ["bullet point 1", "bullet point 2"],
+      "visualNote": "description of visual/illustration to place on this slide",
+      "speakerNotes": "speaker notes in ${lang}"
+    }
+  ]
+}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apikey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 3500,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `Error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const raw = data.content?.find(b => b.type === "text")?.text || "";
+
+    let plan;
+    try {
+      const clean = raw.replace(/```json|```/g, "").trim();
+      plan = JSON.parse(clean);
+    } catch(e) {
+      throw new Error("No se pudo parsear la respuesta. Intentá de nuevo.");
+    }
+
+    lastPlan = plan;
+    renderResult(plan);
+
+  } catch(err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-text').textContent = '✦ Generar presentación';
+  }
+}
+
+function renderResult(plan) {
+  const obox = document.getElementById('obox');
+  const sdot = document.getElementById('sdot');
+  const stxt = document.getElementById('stxt');
+
+  sdot.className = 'status-dot done';
+  stxt.textContent = `Plan listo · ${plan.slides?.length} slides generados`;
+
+  obox.className = 'output-box';
+
+  let html = `<div style="color:var(--v-light);font-weight:500;font-size:14px;margin-bottom:4px;">✦ ${escHtml(plan.title)}</div>`;
+  if (plan.subtitle) html += `<div style="color:rgba(255,255,255,0.45);font-size:12px;margin-bottom:14px;">${escHtml(plan.subtitle)}</div>`;
+
+  const icons = {cover:'🎯',agenda:'📋',section:'📌',content:'📄',data:'📊',closing:'🏁'};
+
+  html += `<div class="slide-list">`;
+  plan.slides?.forEach(s => {
+    const icon = icons[s.type] || '▸';
+    html += `<div class="slide-item">
+      <div class="slide-num">${s.number}</div>
+      <div class="slide-info">
+        <div class="slide-title">${icon} ${escHtml(s.title)}</div>
+        <div class="slide-meta">${s.layout} · ${s.bullets?.length || 0} puntos</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<button class="copy-prompt-btn" id="copybtn" onclick="copyPrompt()">
+    📋 Copiar prompt para Claude.ai → crear .pptx
+  </button>`;
+
+  obox.innerHTML = html;
+}
+
+function copyPrompt() {
+  if (!lastPlan) return;
+  const fullPlan = JSON.stringify({...lastPlan, brandIdentity: BRAND}, null, 2);
+  const prompt = `Tengo el plan para una presentación Despegar. Creá el archivo .pptx con pptxgenjs respetando exactamente la identidad visual de Despegar:
+- Fuente Rubik (Regular y Medium únicamente, nunca Bold)
+- Paleta: violeta #4300D2 dominante, rojo #FA503F para acentos, aqua #62C1A3 secundario
+- Motivo visual: grandes círculos recortados en las esquinas de los slides
+- Layout signature: columna izquierda violeta / derecha clara para agendas y separadores
+- Numeración en círculos violeta conectados por líneas punteadas aqua para agendas
+
+Plan completo:
+${fullPlan}`;
+
+  navigator.clipboard.writeText(prompt).then(() => {
+    const btn = document.getElementById('copybtn');
+    if (btn) {
+      btn.textContent = '✓ ¡Copiado! Pegalo en Claude.ai';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copiar prompt para Claude.ai → crear .pptx';
+        btn.classList.remove('copied');
+      }, 3000);
+    }
+  });
+}
+
+function showError(msg) {
+  const owrap = document.getElementById('owrap');
+  const obox = document.getElementById('obox');
+  const sdot = document.getElementById('sdot');
+  const stxt = document.getElementById('stxt');
+  owrap.className = 'output-wrap show';
+  sdot.className = 'status-dot err';
+  stxt.textContent = 'Error';
+  obox.className = 'output-box err';
+  obox.textContent = '⚠ ' + msg;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
